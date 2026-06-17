@@ -1,21 +1,47 @@
 name: Deomo Workflow
-on: workflow_dispatch
+on: # Trigger workflow
+  push: # có thể chạy bằng pull cũng được
+    branches: [main] # Chỉ chạy workflow khi có push vào nhánh main
 jobs:
-  khoi_dong_A:
+  job_1:
     runs-on: ubuntu-latest
+    outputs:
+      # data là tên biến output của job_1
+      # Vào steps => vào ID step_in => Gọi đến outputs => Lấy ra biến data_in
+      data: '${{steps.step_in.outputs.data_in}}' # Định nghĩa output của job_1
     steps:
-      - run: free -h
+      - id: step_in
+        #   echo in ra data_in và gán biến toàn cục $GITHUB_OUTPUT
+        run: |
+          echo "data_in=1" >> $GITHUB_OUTPUT
 
-  khoi_dong_B:
+  job_2:
     runs-on: ubuntu-latest
-    needs: [khoi_dong_A]
+    needs: [job_1] # job_2 sẽ chạy sau khi job_1 chạy xong
+    outputs:
+      # data là tên biến output của job_2
+      # Vào steps => vào ID step_in => Gọi đến outputs => Lấy ra biến data_in
+      data: '${{steps.step_id.outputs.data_in}}' # Định nghĩa output của job_2
     steps:
-      - run: df -h
+      - id: step_id
+        #   echo in ra data_in và gán biến toàn cục $GITHUB_OUTPUT
+        run: |
+          echo "data_in=2" >> $GITHUB_OUTPUT
 
-  khoi_dong_C:
+  job_3:
     runs-on: ubuntu-latest
+    needs: [job_1, job_2] # job_3 sẽ chạy sau khi job_1 và job_2 chạy xong
     steps:
-      - run: |
-          mkdir /root/demo
-          cd /root/demo 
-          pwd
+      - name: Gửi mail với attachment
+        uses: dawidd6/action-send-mail@v3 # Đi chung với name => Gọi đến thư viện gửi mail
+        if: $(( ${{needs.job_1.outputs.data}} + ${{needs.job_2.outputs.data}} )) == 3
+        # Nếu data của job_1 + data của job_2 = 3 thì mới gửi mail
+        with:
+          server_address: smtp.gmail.com
+          server_port: 587
+          username: huutoan.work.47586@gmail.com
+          password: ${{ secrets.MAIL_PASSWORD }}
+          subject: 'Test email from GitHub Actions'
+          body: 'This is a test email sent from GitHub Actions.'
+          to: huutoan.work.47586@gmail.com
+          from: huutoan.work.47586@gmail.com
