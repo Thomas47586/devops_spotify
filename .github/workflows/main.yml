@@ -1,0 +1,22 @@
+name: Deomo Workflow
+on: workflow_dispatch
+jobs:
+  khoi_dong_A:
+    runs-on: ubuntu-latest
+    steps:
+      - run: free -h
+
+  khoi_dong_B:
+    runs-on: ubuntu-latest
+    needs: [khoi_dong_A]
+    steps:
+      - run: df -h
+
+  khoi_dong_C:
+    runs-on: ubuntu-latest
+    needs: [khoi_dong_A]
+    steps:
+      - run: |
+          mkdir /root/demo
+          cd /root/demo 
+          pwd
